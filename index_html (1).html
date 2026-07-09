@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Masar — Sales, Projects &amp; Collections</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; }
+html, body { overflow-x: hidden; }
+
+.masar-app {
+  --ink:#16302B; --ink-soft:#3F5750; --teal:#1F5F55; --teal-dark:#153F38;
+  --sand:#E8A33D; --sand-dark:#C9862A; --paper:#F7F5F0; --surface:#FFFFFF;
+  --line:#E1DACB; --danger:#C1443D; --success:#2F7A5A; --muted:#8A8072;
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100vh;
+  width: 100%;
+}
+.masar-app h1, .masar-app h2, .masar-app h3, .masar-app h4 { font-family: 'Fraunces', serif; margin: 0; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+.boot { display:flex; align-items:center; gap:8px; justify-content:center; height:60vh; color: var(--teal); font-family:'Fraunces',serif; font-size:18px;}
+
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 232px; flex-shrink: 0; background: var(--ink); color: #F1EFE7;
+  display: flex; flex-direction: column; padding: 20px 14px; gap: 22px;
+  transition: transform .25s ease;
+}
+.sidebar-overlay { display: none; }
+.menu-btn {
+  display: none; align-items: center; justify-content: center;
+  background: none; border: none; color: var(--ink); cursor: pointer;
+  padding: 6px; margin-right: 4px; flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.brand-mark { width:34px; height:34px; border-radius: 9px; background: var(--sand); color: var(--ink); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:700; font-size:18px; }
+.brand-name { font-family:'Fraunces',serif; font-size:18px; font-weight:600; letter-spacing:.2px; }
+.brand-sub { font-size: 11px; color: #B7C9C2; }
+
+.nav { display:flex; flex-direction:column; gap:2px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px;
+  background:transparent; border:none; color:#D9E4DF; font-size:14px; cursor:pointer;
+  text-align:left; position:relative; font-family:'IBM Plex Sans',sans-serif;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); }
+.nav-item.active { background: var(--teal); color: #fff; }
+.nav-item .dot { position:absolute; right:10px; width:7px; height:7px; border-radius:50%; background: var(--sand); }
+
+.sidebar-foot { margin-top: auto; padding: 10px 6px; border-top: 1px solid rgba(255,255,255,0.12); }
+.foot-line { font-size: 12px; color: #D9E4DF; }
+.foot-line.muted { color: #8FA69E; }
+
+.main { flex: 1; display:flex; flex-direction:column; min-width:0; width: 100%; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.topbar-left { display:flex; align-items:center; gap:6px; min-width:0; }
+.topbar-title h1 { font-size: 21px; }
+.role-select { display:flex; align-items:center; gap:8px; font-size:13px; color: var(--ink-soft); }
+.role-select select { font-family:'IBM Plex Sans',sans-serif; padding:6px 8px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:13px; max-width: 100%; }
+
+.content { padding: 24px 28px 60px; overflow-y: auto; overflow-x: hidden; }
+
+.stack { display:flex; flex-direction:column; gap:12px; }
+.stack-lg { display:flex; flex-direction:column; gap:20px; }
+
+.pipeline { display:flex; align-items:center; background: var(--surface); border:1px solid var(--line); border-radius: 14px; padding: 16px 18px; overflow-x:auto; gap: 4px; }
+.pipeline-step { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.pipeline-node { width:34px; height:34px; border-radius:50%; background: var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; }
+.pipeline-value { font-family:'Fraunces',serif; font-weight:600; font-size:16px; line-height:1; }
+.pipeline-label { font-size:11px; color: var(--muted); }
+.pipeline-link { color: var(--sand-dark); margin: 0 14px; display:flex; }
+
+.kpi-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; }
+.kpi { background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; position:relative; }
+.kpi-icon { width:30px; height:30px; border-radius:8px; background: rgba(31,95,85,0.1); color:var(--teal); display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.kpi.tone-warn .kpi-icon { background: rgba(201,134,42,0.14); color: var(--sand-dark); }
+.kpi.tone-bad .kpi-icon { background: rgba(193,68,61,0.12); color: var(--danger); }
+.kpi-value { font-family:'Fraunces',serif; font-size:26px; font-weight:600; }
+.kpi-label { font-size:12.5px; color: var(--ink-soft); margin-top:2px; }
+.kpi-hint { font-size:11px; color: var(--muted); margin-top:6px; }
+
+.chart-grid { display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; }
+.panel { background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.panel.no-pad { padding: 0; overflow:hidden; }
+.panel-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
+.panel-head h3 { font-size:15px; }
+
+.legend { display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:12px; }
+.legend-item { font-size:12px; color: var(--ink-soft); display:flex; align-items:center; gap:6px; }
+.legend-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+.activity { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.activity li { display:flex; align-items:center; gap:10px; font-size:13.5px; }
+
+.toolbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.search { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line); border-radius:9px; padding:7px 10px; min-width:220px; flex: 1 1 220px; }
+.search input { border:none; outline:none; font-size:13.5px; width:100%; font-family:'IBM Plex Sans',sans-serif;}
+.chip-row { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; font-size:12.5px; color: var(--ink-soft); cursor:pointer; }
+.chip.active { background: var(--teal); border-color:var(--teal); color:#fff; }
+
+.btn { display:inline-flex; align-items:center; gap:6px; border-radius:8px; border:1px solid var(--line); background:#fff; padding:8px 14px; font-size:13.5px; cursor:pointer; color: var(--ink); font-family:'IBM Plex Sans',sans-serif; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color:#fff; }
+.btn.primary:hover { background: var(--teal-dark); }
+.btn.tiny { padding:5px 10px; font-size:12px; }
+
+.table { width:100%; border-collapse:collapse; font-size:13.5px; }
+.table th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color: var(--muted); padding:12px 16px; border-bottom:1px solid var(--line); }
+.table td { padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.table tr:last-child td { border-bottom:none; }
+.table tr.clickable { cursor:pointer; }
+.table tr.clickable:hover { background: rgba(31,95,85,0.04); }
+.row-actions { display:flex; gap:6px; }
+.empty { text-align:center; color: var(--muted); padding:26px !important; }
+
+.badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; background:#EFEBE0; color: var(--ink-soft); }
+.badge.tone-good { background: rgba(47,122,90,0.14); color: var(--success); }
+.badge.tone-bad { background: rgba(193,68,61,0.12); color: var(--danger); }
+.badge.tone-warn { background: rgba(201,134,42,0.16); color: var(--sand-dark); }
+
+.stage-track { display:flex; gap:3px; margin-bottom:3px; }
+.stage-dot { width:14px; height:5px; border-radius:3px; background:#E1DACB; }
+.stage-dot.done { background: var(--teal); }
+
+.modal-veil { position:fixed; inset:0; background:rgba(22,48,43,0.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
+.modal-card { background:#fff; border-radius:14px; width:420px; max-width:100%; max-height:86vh; overflow-y:auto; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+.modal-card.wide { width: 680px; }
+.modal-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--line); }
+.modal-head h3 { font-size:16px; }
+.modal-body { padding: 18px 20px 22px; }
+.icon-btn { background:none; border:none; cursor:pointer; color: var(--muted); display:flex; }
+
+.field { display:flex; flex-direction:column; gap:5px; font-size:12.5px; color: var(--ink-soft); margin-bottom:10px; }
+.field input, .field select, .field textarea { font-family:'IBM Plex Sans',sans-serif; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13.5px; color: var(--ink); }
+.field textarea { resize: vertical; }
+
+.detail-grid { display:grid; grid-template-columns: 1fr 1.2fr; gap:24px; }
+.kv { display:flex; justify-content:space-between; font-size:13.5px; padding:7px 0; border-bottom:1px dashed var(--line); }
+.section-title { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color: var(--muted); margin-bottom:8px; }
+
+.timeline { list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:10px; max-height:220px; overflow-y:auto; }
+.timeline li { font-size:13px; border-left:2px solid var(--teal); padding-left:10px; }
+.tl-date { font-family:'IBM Plex Mono',monospace; font-size:11px; color: var(--muted); }
+
+.checkline { display:flex; align-items:center; gap:8px; font-size:13.5px; margin-bottom:8px; }
+
+.notif-list { list-style:none; margin:0; padding:0; }
+.notif-list li { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); font-size:13.5px; }
+.notif-list li.read { opacity: 0.55; }
+.notif-text { flex:1; }
+
+.toast { position:fixed; bottom:22px; right:22px; background: var(--ink); color:#fff; padding:11px 16px; border-radius:9px; font-size:13.5px; display:flex; align-items:center; gap:8px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index:60; }
+
+.bars { display:flex; align-items:flex-end; gap:10px; height:200px; padding-top:10px; }
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+.bar-rect { width:100%; max-width:34px; background: var(--teal); border-radius:5px 5px 0 0; }
+.bar-label { font-size:10.5px; color: var(--muted); text-align:center; line-height:1.2; }
+.bar-count { font-size:11px; color: var(--ink-soft); font-family:'IBM Plex Mono',monospace; }
+
+.donut-wrap { display:flex; align-items:center; justify-content:center; padding: 14px 0; }
+.donut { position:relative; width:150px; height:150px; border-radius:50%; }
+.donut-hole { position:absolute; inset:24px; background:var(--surface); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.donut-total { font-family:'Fraunces',serif; font-size:20px; font-weight:600; }
+.donut-total-label { font-size:10px; color: var(--muted); }
+
+/* ---------------------------- Tablet & below ---------------------------- */
+@media (max-width: 880px) {
+  .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+
+  .menu-btn { display: flex; }
+
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100%; z-index: 100;
+    width: 250px; transform: translateX(-100%);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.25);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar-overlay.open {
+    display: block; position: fixed; inset: 0; background: rgba(22,48,43,0.45); z-index: 99;
+  }
+}
+
+/* ------------------------------ Phone sizes ------------------------------ */
+@media (max-width: 640px) {
+  .topbar { padding: 14px 16px; }
+  .topbar-title h1 { font-size: 18px; }
+  .content { padding: 16px 14px 50px; }
+
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 13px; }
+  .kpi-value { font-size: 21px; }
+
+  .pipeline { padding: 12px 14px; }
+  .pipeline-value { font-size: 14px; }
+  .pipeline-link { margin: 0 8px; }
+
+  .panel { padding: 14px; }
+
+  .toolbar { gap: 8px; }
+  .search { min-width: 0; flex: 1 1 100%; }
+  .chip-row { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  .chip { flex-shrink: 0; }
+  .toolbar > .btn.primary { width: 100%; justify-content: center; }
+
+  .topbar-actions { width: 100%; }
+  .role-select { width: 100%; justify-content: space-between; }
+  .role-select select { flex: 1; }
+
+  /* Modals become full-screen sheets */
+  .modal-veil { padding: 0; align-items: flex-end; }
+  .modal-card, .modal-card.wide { width: 100%; max-width: 100%; max-height: 92vh; border-radius: 16px 16px 0 0; }
+
+  .detail-grid { gap: 18px; }
+
+  /* Card-style tables instead of horizontal squeeze */
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .panel.no-pad { padding: 8px; background: transparent; border: none; }
+  .table tr { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 4px 2px; }
+  .table tr:last-child { margin-bottom: 0; }
+  .table td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 14px; border-bottom: 1px dashed var(--line); text-align: right;
+  }
+  .table td:last-child { border-bottom: none; }
+  .table td[data-label]::before {
+    content: attr(data-label); font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); text-align: left; flex-shrink: 0;
+  }
+  .table td[data-label=""] { justify-content: flex-end; }
+  .table td[data-label=""]::before { content: none; }
+  .row-actions { justify-content: flex-end; flex-wrap: wrap; }
+
+  .stage-track { justify-content: flex-end; }
+
+  .notif-list li { flex-wrap: wrap; padding: 12px 14px; }
+  .notif-text { flex: 1 1 100%; order: 3; }
+
+  .toast { left: 14px; right: 14px; bottom: 14px; justify-content: center; text-align: center; }
+
+  .bars { height: 160px; }
+  .donut { width: 120px; height: 120px; }
+  .donut-hole { inset: 18px; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+/* ---------------------------------------------------------------------
+   Masar — Sales, Project Execution & Collections
+   Standalone single-file prototype. Open this file directly in a
+   browser — no build step, no server, no internet required except
+   for the CDN scripts and Google Font referenced above.
+--------------------------------------------------------------------- */
+
+const STORAGE_KEY = "masar:app-data";
+
+const ROLES = [
+  "Owner", "System Admin", "Sales Manager", "Salesperson",
+  "Operations Manager", "Project Supervisor", "Field Technician",
+  "Accounts", "Reception",
+];
+
+const ROLE_MODULES = {
+  "Owner": ["dashboard", "leads", "quotations", "projects", "invoices", "notifications"],
+  "System Admin": ["dashboard", "leads", "quotations", "projects", "invoices", "notifications"],
+  "Sales Manager": ["dashboard", "leads", "quotations", "notifications"],
+  "Salesperson": ["dashboard", "leads", "quotations", "notifications"],
+  "Operations Manager": ["dashboard", "projects", "invoices", "notifications"],
+  "Project Supervisor": ["dashboard", "projects", "notifications"],
+  "Field Technician": ["dashboard", "projects", "notifications"],
+  "Accounts": ["dashboard", "invoices", "notifications"],
+  "Reception": ["dashboard", "leads", "notifications"],
+};
+
+const LEAD_STAGES = ["New", "Assigned", "Contacted", "Qualified", "Quote Sent", "Negotiation", "Won", "Lost", "Deferred"];
+const QUOTE_STATUSES = ["Draft", "Pending Approval", "Approved", "Sent", "Accepted", "Rejected"];
+const PROJECT_STAGES = ["Kickoff", "Planning", "Procurement", "Execution", "QA & Testing", "Client Review", "Handover", "Closed"];
+const INVOICE_STATUSES = ["Draft", "Approved", "Sent", "Partially Paid", "Fully Paid", "Overdue", "Cancelled"];
+const VAT_RATE = 0.15;
+
+const fmt = (n) => `SAR ${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+const uid = (p) => `${p}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ------------------------------- icons --------------------------------- */
+function Icon({ name, size = 17 }) {
+  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
+  switch (name) {
+    case "dashboard": return <svg {...p}><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>;
+    case "users": return <svg {...p}><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><circle cx="17" cy="8.5" r="2.6"/><path d="M15.5 14.6c2.6.3 4.5 2.3 4.5 5.1"/></svg>;
+    case "file": return <svg {...p}><path d="M6 2.5h8l4 4V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1z"/><path d="M14 2.5V7h4"/><path d="M8 12h8M8 16h8"/></svg>;
+    case "folder": return <svg {...p}><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M8 13h8M8 16.5h5"/></svg>;
+    case "receipt": return <svg {...p}><path d="M5 2.5h14v19l-2.3-1.6L14.4 21l-2.3-1.6L9.8 21l-2.3-1.6L5 21.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>;
+    case "bell": return <svg {...p}><path d="M6 10.5a6 6 0 0 1 12 0c0 4 1.4 5.4 2 6.2H4c.6-.8 2-2.2 2-6.2z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>;
+    case "plus": return <svg {...p}><path d="M12 5v14M5 12h14"/></svg>;
+    case "x": return <svg {...p}><path d="M6 6l12 12M18 6L6 18"/></svg>;
+    case "chevron-right": return <svg {...p}><path d="M9 5l7 7-7 7"/></svg>;
+    case "check": return <svg {...p}><path d="M5 12.5l4.5 4.5L19 7"/></svg>;
+    case "clock": return <svg {...p}><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>;
+    case "alert": return <svg {...p}><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4M12 17h.01"/></svg>;
+    case "arrow-right": return <svg {...p}><path d="M4 12h15M13 6l6 6-6 6"/></svg>;
+    case "trending": return <svg {...p}><path d="M4 16l5.5-6L14 13.5 20 6"/><path d="M14.5 6H20v5.5"/></svg>;
+    case "wallet": return <svg {...p}><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h13A1.5 1.5 0 0 1 19 7.5V9h1.5A1.5 1.5 0 0 1 22 10.5v7a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 17.5z"/><circle cx="17" cy="13.5" r="1.3"/></svg>;
+    case "list-check": return <svg {...p}><path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5"/><path d="M11 6.5h9M11 12.5h9M11 18.5h9"/></svg>;
+    case "search": return <svg {...p}><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg>;
+    case "sparkles": return <svg {...p}><path d="M12 2.5l1.6 4.4 4.4 1.6-4.4 1.6L12 14.5l-1.6-4.4L6 8.5l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>;
+    case "menu": return <svg {...p}><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>;
+    default: return null;
+  }
+}
+
+/* ----------------------------- seed data ------------------------------ */
+
+function seed() {
+  const leads = [
+    { id: "LD-1042", name: "Rania Al-Fahad", company: "Dawoodi Facilities Co.", source: "Referral", stage: "Negotiation", rep: "Salesperson", createdAt: "2026-06-18", followUps: [
+      { id: uid("F"), date: "2026-06-19", note: "Initial discovery call, scoped HVAC retrofit.", next: "2026-06-24" },
+      { id: uid("F"), date: "2026-06-25", note: "Sent capability deck, awaiting technical sign-off.", next: "2026-07-05" },
+    ] },
+    { id: "LD-1043", name: "Yousef Al-Otaibi", company: "Nakheel Retail Group", source: "Website", stage: "Quote Sent", rep: "Salesperson", createdAt: "2026-06-20", followUps: [
+      { id: uid("F"), date: "2026-06-21", note: "Site visit scheduled for branch fit-out.", next: "2026-06-28" },
+    ] },
+    { id: "LD-1044", name: "Haifa Al-Qahtani", company: "Sadeem Logistics", source: "Exhibition", stage: "Qualified", rep: "Reception", createdAt: "2026-07-01", followUps: [] },
+    { id: "LD-1045", name: "Faisal Al-Harbi", company: "Zumurrud Hospitality", source: "Referral", stage: "Contacted", rep: "Salesperson", createdAt: "2026-07-03", followUps: [
+      { id: uid("F"), date: "2026-07-04", note: "Left voicemail, will retry Sunday.", next: "2026-07-09" },
+    ] },
+    { id: "LD-1046", name: "Lama Al-Dosari", company: "Barq Energy Services", source: "Cold Outreach", stage: "Won", rep: "Salesperson", createdAt: "2026-06-02", followUps: [] },
+    { id: "LD-1047", name: "Abdulaziz Al-Rasheed", company: "Wahat Real Estate", source: "Website", stage: "Lost", rep: "Salesperson", createdAt: "2026-05-20", followUps: [] },
+  ];
+
+  const quotations = [
+    { id: "QT-3301", leadId: "LD-1042", customer: "Dawoodi Facilities Co.", revision: 2, items: [{ desc: "HVAC retrofit — Phase 1", qty: 1, price: 182000 }], discount: 5, status: "Pending Approval", createdAt: "2026-06-30" },
+    { id: "QT-3298", leadId: "LD-1043", customer: "Nakheel Retail Group", revision: 1, items: [{ desc: "Branch fit-out — mechanical works", qty: 1, price: 96500 }], discount: 0, status: "Sent", createdAt: "2026-06-22" },
+    { id: "QT-3287", leadId: "LD-1046", customer: "Barq Energy Services", revision: 3, items: [{ desc: "Site electrical works", qty: 1, price: 244000 }], discount: 8, status: "Accepted", createdAt: "2026-06-05" },
+  ];
+
+  const projects = [
+    { id: "PR-5511", quoteId: "QT-3287", customer: "Barq Energy Services", pm: "Project Supervisor", stageIndex: 3, opClosed: false, finClosed: false, variationOrders: [
+      { id: uid("VO"), note: "Additional cabling run — client-requested scope change.", amount: 12500, date: "2026-06-28" },
+    ] },
+    { id: "PR-5498", quoteId: "QT-2210", customer: "Rimal Contracting", pm: "Project Supervisor", stageIndex: 6, opClosed: false, finClosed: false, variationOrders: [] },
+    { id: "PR-5480", quoteId: "QT-2177", customer: "Najd Facilities", pm: "Project Supervisor", stageIndex: 7, opClosed: true, finClosed: true, variationOrders: [] },
+  ];
+
+  const invoices = [
+    { id: "INV-9012", projectId: "PR-5511", customer: "Barq Energy Services", total: 244000 * 1.15 * 0.92, payments: [{ amount: 100000, date: "2026-06-10" }], status: "Partially Paid", dueDate: "2026-07-15" },
+    { id: "INV-9004", projectId: "PR-5498", customer: "Rimal Contracting", total: 168000, payments: [{ amount: 168000, date: "2026-06-01" }], status: "Fully Paid", dueDate: "2026-06-05" },
+    { id: "INV-8991", projectId: "PR-5480", customer: "Najd Facilities", total: 92000, payments: [], status: "Overdue", dueDate: "2026-06-20" },
+    { id: "INV-9021", projectId: "PR-5511", customer: "Barq Energy Services", total: 60000, payments: [], status: "Draft", dueDate: "2026-08-01" },
+  ];
+
+  const notifications = [
+    { id: uid("N"), priority: "Action Required", text: "Quotation QT-3301 is awaiting your approval (exceeds discount limit).", time: "2h ago", read: false },
+    { id: uid("N"), priority: "Warning", text: "Invoice INV-8991 is overdue by 18 days.", time: "5h ago", read: false },
+    { id: uid("N"), priority: "Critical", text: "Backup verification window missed for branch DB-2.", time: "1d ago", read: false },
+    { id: uid("N"), priority: "Info", text: "Lead LD-1046 marked Won and converted to project PR-5511.", time: "2d ago", read: true },
+  ];
+
+  return { leads, quotations, projects, invoices, notifications };
+}
+
+/* ------------------------------ small UI ------------------------------ */
+
+function Badge({ children, tone = "neutral" }) {
+  return <span className={`badge tone-${tone}`}>{children}</span>;
+}
+
+function stageTone(stage) {
+  if (["Won", "Accepted", "Fully Paid", "Closed", "Approved"].includes(stage)) return "good";
+  if (["Lost", "Rejected", "Overdue", "Cancelled"].includes(stage)) return "bad";
+  if (["Pending Approval", "Negotiation", "Partially Paid", "Draft"].includes(stage)) return "warn";
+  return "neutral";
+}
+
+function Modal({ title, onClose, children, wide }) {
+  return (
+    <div className="modal-veil" onClick={onClose}>
+      <div className={`modal-card ${wide ? "wide" : ""}`} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>{title}</h3>
+          <button className="icon-btn" onClick={onClose}><Icon name="x" size={18} /></button>
+        </div>
+        <div className="modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/* --------------------------- pipeline signature ------------------------ */
+
+function PipelineStrip({ counts }) {
+  const steps = [
+    { key: "leads", label: "Leads", icon: "users", value: counts.leads },
+    { key: "followups", label: "Follow-ups", icon: "clock", value: counts.followups },
+    { key: "quotes", label: "Quotations", icon: "file", value: counts.quotes },
+    { key: "projects", label: "Projects", icon: "folder", value: counts.projects },
+    { key: "invoices", label: "Invoices", icon: "receipt", value: counts.invoices },
+    { key: "cash", label: "Cash Collected", icon: "wallet", value: fmt(counts.cash) },
+  ];
+  return (
+    <div className="pipeline">
+      {steps.map((s, i) => (
+        <div className="pipeline-step" key={s.key}>
+          <div className="pipeline-node"><Icon name={s.icon} size={16} /></div>
+          <div className="pipeline-text">
+            <div className="pipeline-value">{s.value}</div>
+            <div className="pipeline-label">{s.label}</div>
+          </div>
+          {i < steps.length - 1 && <div className="pipeline-link"><Icon name="arrow-right" size={14} /></div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* --------------------------- simple chart widgets ----------------------- */
+
+function BarChartSimple({ data }) {
+  const max = Math.max(1, ...data.map((d) => d.count));
+  return (
+    <div className="bars">
+      {data.map((d) => (
+        <div className="bar-col" key={d.stage}>
+          <div className="bar-count">{d.count}</div>
+          <div className="bar-rect" style={{ height: `${(d.count / max) * 100}%`, minHeight: d.count ? 4 : 0 }} />
+          <div className="bar-label">{d.stage}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DonutChart({ data, colors }) {
+  const total = data.reduce((a, d) => a + d.value, 0) || 1;
+  let acc = 0;
+  const stops = data.map((d, i) => {
+    const start = (acc / total) * 360;
+    acc += d.value;
+    const end = (acc / total) * 360;
+    return `${colors[i % colors.length]} ${start}deg ${end}deg`;
+  });
+  const gradient = `conic-gradient(${stops.join(",")})`;
+  return (
+    <div className="donut-wrap">
+      <div className="donut" style={{ background: gradient }}>
+        <div className="donut-hole">
+          <div className="donut-total">{total}</div>
+          <div className="donut-total-label">invoices</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- app --------------------------------- */
+
+function App() {
+  const [data, setData] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const [role, setRole] = useState("Owner");
+  const [view, setView] = useState("dashboard");
+  const [toast, setToast] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const saveTimer = useRef(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (window.storage) {
+          const res = await window.storage.get(STORAGE_KEY, false);
+          if (res && res.value) { setData(JSON.parse(res.value)); setLoaded(true); return; }
+        }
+        setData(seed());
+      } catch (e) {
+        setData(seed());
+      } finally {
+        setLoaded(true);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!loaded || !data) return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(async () => {
+      try {
+        if (window.storage) await window.storage.set(STORAGE_KEY, JSON.stringify(data), false);
+      } catch (e) { /* non-fatal: works fine without persistence */ }
+    }, 300);
+  }, [data, loaded]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const notify = (msg) => setToast(msg);
+  const modules = ROLE_MODULES[role];
+
+  useEffect(() => {
+    if (!modules.includes(view)) setView(modules[0]);
+    // eslint-disable-next-line
+  }, [role]);
+
+  if (!loaded || !data) {
+    return (
+      <div className="masar-app">
+        <div className="boot"><Icon name="sparkles" size={20} /><span>Loading Masar…</span></div>
+      </div>
+    );
+  }
+
+  const counts = {
+    leads: data.leads.length,
+    followups: data.leads.reduce((a, l) => a + l.followUps.length, 0),
+    quotes: data.quotations.length,
+    projects: data.projects.length,
+    invoices: data.invoices.length,
+    cash: data.invoices.reduce((a, inv) => a + inv.payments.reduce((s, p) => s + p.amount, 0), 0),
+  };
+
+  const NAV = [
+    { key: "dashboard", label: "Dashboard", icon: "dashboard" },
+    { key: "leads", label: "Leads", icon: "users" },
+    { key: "quotations", label: "Quotations", icon: "file" },
+    { key: "projects", label: "Projects", icon: "folder" },
+    { key: "invoices", label: "Invoices", icon: "receipt" },
+    { key: "notifications", label: "Notifications", icon: "bell" },
+  ].filter((n) => modules.includes(n.key));
+
+  return (
+    <div className="masar-app">
+      <div className="shell">
+        <div className={`sidebar-overlay ${sidebarOpen ? "open" : ""}`} onClick={() => setSidebarOpen(false)} />
+        <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
+          <div className="brand">
+            <div className="brand-mark">م</div>
+            <div>
+              <div className="brand-name">Masar</div>
+              <div className="brand-sub">Sales · Projects · Cash</div>
+            </div>
+          </div>
+          <nav className="nav">
+            {NAV.map((n) => (
+              <button key={n.key} className={`nav-item ${view === n.key ? "active" : ""}`} onClick={() => { setView(n.key); setSidebarOpen(false); }}>
+                <Icon name={n.icon} size={17} />
+                <span>{n.label}</span>
+                {n.key === "notifications" && data.notifications.some((x) => !x.read) && <span className="dot" />}
+              </button>
+            ))}
+          </nav>
+          <div className="sidebar-foot">
+            <div className="foot-line">Phase 1 · MVP</div>
+            <div className="foot-line muted">Lead → Cash, end to end</div>
+          </div>
+        </aside>
+
+        <div className="main">
+          <header className="topbar">
+            <div className="topbar-left">
+              <button className="menu-btn" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
+                <Icon name="menu" size={20} />
+              </button>
+              <div className="topbar-title"><h1>{NAV.find((n) => n.key === view)?.label}</h1></div>
+            </div>
+            <div className="topbar-actions">
+              <div className="role-select">
+                <span>Viewing as</span>
+                <select value={role} onChange={(e) => setRole(e.target.value)}>
+                  {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </div>
+            </div>
+          </header>
+
+          <main className="content">
+            {view === "dashboard" && <Dashboard data={data} counts={counts} />}
+            {view === "leads" && <LeadsView data={data} setData={setData} notify={notify} />}
+            {view === "quotations" && <QuotationsView data={data} setData={setData} role={role} notify={notify} />}
+            {view === "projects" && <ProjectsView data={data} setData={setData} notify={notify} />}
+            {view === "invoices" && <InvoicesView data={data} setData={setData} role={role} notify={notify} />}
+            {view === "notifications" && <NotificationsView data={data} setData={setData} />}
+          </main>
+        </div>
+      </div>
+
+      {toast && <div className="toast"><Icon name="check" size={15} /> {toast}</div>}
+    </div>
+  );
+}
+
+/* -------------------------------- Dashboard ----------------------------- */
+
+function Dashboard({ data, counts }) {
+  const won = data.leads.filter((l) => l.stage === "Won").length;
+  const lost = data.leads.filter((l) => l.stage === "Lost").length;
+  const winRate = won + lost > 0 ? Math.round((won / (won + lost)) * 100) : 0;
+  const pendingApprovals = data.quotations.filter((q) => q.status === "Pending Approval").length;
+  const overdueInvoices = data.invoices.filter((i) => i.status === "Overdue");
+  const overdueAmount = overdueInvoices.reduce((a, i) => a + (i.total - i.payments.reduce((s, p) => s + p.amount, 0)), 0);
+  const inProgressProjects = data.projects.filter((p) => !p.opClosed).length;
+
+  const funnel = LEAD_STAGES.filter((s) => !["Lost", "Deferred"].includes(s)).map((s) => ({
+    stage: s, count: data.leads.filter((l) => l.stage === s).length,
+  }));
+
+  const invoicePie = INVOICE_STATUSES.map((s) => ({
+    name: s, value: data.invoices.filter((i) => i.status === s).length,
+  })).filter((d) => d.value > 0);
+
+  const PIE_COLORS = ["#1F5F55", "#E8A33D", "#3F5750", "#C1443D", "#8A8072", "#2F7A5A", "#C9862A"];
+
+  return (
+    <div className="stack-lg">
+      <PipelineStrip counts={counts} />
+
+      <div className="kpi-grid">
+        <KpiCard label="Win rate" value={`${winRate}%`} icon="trending" hint={`${won} won · ${lost} lost`} />
+        <KpiCard label="Quotations pending approval" value={pendingApprovals} icon="list-check" hint="Needs Sales Manager action" tone={pendingApprovals ? "warn" : "neutral"} />
+        <KpiCard label="Projects in progress" value={inProgressProjects} icon="folder" hint={`${data.projects.length} total`} />
+        <KpiCard label="Overdue receivables" value={fmt(overdueAmount)} icon="alert" hint={`${overdueInvoices.length} invoice(s)`} tone={overdueAmount ? "bad" : "neutral"} />
+      </div>
+
+      <div className="chart-grid">
+        <div className="panel">
+          <div className="panel-head"><h3>Lead pipeline</h3><span className="muted">by stage</span></div>
+          <BarChartSimple data={funnel} />
+        </div>
+        <div className="panel">
+          <div className="panel-head"><h3>Invoices by status</h3><span className="muted">current book</span></div>
+          <DonutChart data={invoicePie} colors={PIE_COLORS} />
+          <div className="legend">
+            {invoicePie.map((d, i) => (
+              <div className="legend-item" key={d.name}>
+                <span className="legend-dot" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                {d.name} · {d.value}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-head"><h3>Recent activity</h3><span className="muted">across the workspace</span></div>
+        <ul className="activity">
+          {data.notifications.slice(0, 5).map((n) => (
+            <li key={n.id}>
+              <Badge tone={n.priority === "Critical" ? "bad" : n.priority === "Warning" ? "warn" : n.priority === "Action Required" ? "warn" : "neutral"}>{n.priority}</Badge>
+              <span>{n.text}</span>
+              <span className="muted small">{n.time}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function KpiCard({ label, value, icon, hint, tone = "neutral" }) {
+  return (
+    <div className={`kpi tone-${tone}`}>
+      <div className="kpi-icon"><Icon name={icon} size={17} /></div>
+      <div className="kpi-value">{value}</div>
+      <div className="kpi-label">{label}</div>
+      {hint && <div className="kpi-hint">{hint}</div>}
+    </div>
+  );
+}
+
+/* -------------------------------- Leads --------------------------------- */
+
+function LeadsView({ data, setData, notify }) {
+  const [filter, setFilter] = useState("All");
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState(null);
+  const [showNew, setShowNew] = useState(false);
+
+  const list = data.leads.filter((l) =>
+    (filter === "All" || l.stage === filter) &&
+    (l.name.toLowerCase().includes(query.toLowerCase()) || l.company.toLowerCase().includes(query.toLowerCase()))
+  );
+  const active = data.leads.find((l) => l.id === openId);
+
+  function addLead(lead) {
+    setData((d) => ({ ...d, leads: [{ ...lead, id: uid("LD"), stage: "New", createdAt: today(), followUps: [] }, ...d.leads] }));
+    notify("Lead created");
+    setShowNew(false);
+  }
+  function addFollowUp(leadId, note, next) {
+    setData((d) => ({
+      ...d,
+      leads: d.leads.map((l) => l.id === leadId ? { ...l, followUps: [...l.followUps, { id: uid("F"), date: today(), note, next }] } : l),
+    }));
+    notify("Follow-up logged");
+  }
+  function setStage(leadId, stage) {
+    setData((d) => ({ ...d, leads: d.leads.map((l) => l.id === leadId ? { ...l, stage } : l) }));
+  }
+
+  return (
+    <div className="stack-lg">
+      <div className="toolbar">
+        <div className="search">
+          <Icon name="search" size={15} />
+          <input placeholder="Search leads or companies" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <div className="chip-row">
+          {["All", ...LEAD_STAGES].map((s) => (
+            <button key={s} className={`chip ${filter === s ? "active" : ""}`} onClick={() => setFilter(s)}>{s}</button>
+          ))}
+        </div>
+        <button className="btn primary" onClick={() => setShowNew(true)}><Icon name="plus" size={15} /> New lead</button>
+      </div>
+
+      <div className="panel no-pad">
+        <table className="table">
+          <thead><tr><th>Lead</th><th>Company</th><th>Source</th><th>Stage</th><th>Rep</th><th>Follow-ups</th><th /></tr></thead>
+          <tbody>
+            {list.map((l) => (
+              <tr key={l.id} className="clickable" onClick={() => setOpenId(l.id)}>
+                <td data-label="Lead"><span className="mono muted small">{l.id}</span><br />{l.name}</td>
+                <td data-label="Company">{l.company}</td>
+                <td data-label="Source">{l.source}</td>
+                <td data-label="Stage"><Badge tone={stageTone(l.stage)}>{l.stage}</Badge></td>
+                <td data-label="Rep">{l.rep}</td>
+                <td data-label="Follow-ups">{l.followUps.length}</td>
+                <td data-label=""><Icon name="chevron-right" size={16} /></td>
+              </tr>
+            ))}
+            {list.length === 0 && <tr><td colSpan={7} className="empty">No leads match this filter.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {active && (
+        <Modal title={`${active.name} · ${active.company}`} onClose={() => setOpenId(null)} wide>
+          <div className="detail-grid">
+            <div>
+              <Field label="Stage">
+                <select value={active.stage} onChange={(e) => setStage(active.id, e.target.value)}>
+                  {LEAD_STAGES.map((s) => <option key={s}>{s}</option>)}
+                </select>
+              </Field>
+              <div className="kv"><span>Source</span><span>{active.source}</span></div>
+              <div className="kv"><span>Assigned rep</span><span>{active.rep}</span></div>
+              <div className="kv"><span>Created</span><span>{active.createdAt}</span></div>
+            </div>
+            <div>
+              <h4 className="section-title">Follow-up timeline</h4>
+              <ul className="timeline">
+                {active.followUps.length === 0 && <li className="muted">No follow-ups logged yet.</li>}
+                {active.followUps.map((f) => (
+                  <li key={f.id}>
+                    <div className="tl-date">{f.date}</div>
+                    <div>{f.note}</div>
+                    <div className="muted small">Next: {f.next}</div>
+                  </li>
+                ))}
+              </ul>
+              <FollowUpForm onSubmit={(note, next) => addFollowUp(active.id, note, next)} />
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {showNew && (
+        <Modal title="New lead" onClose={() => setShowNew(false)}>
+          <NewLeadForm onSubmit={addLead} />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function FollowUpForm({ onSubmit }) {
+  const [note, setNote] = useState("");
+  const [next, setNext] = useState("");
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!note) return; onSubmit(note, next || today()); setNote(""); setNext(""); }}>
+      <Field label="Follow-up note">
+        <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What happened, what's next…" required />
+      </Field>
+      <Field label="Next follow-up date">
+        <input type="date" value={next} onChange={(e) => setNext(e.target.value)} />
+      </Field>
+      <button className="btn primary" type="submit">Log follow-up</button>
+    </form>
+  );
+}
+
+function NewLeadForm({ onSubmit }) {
+  const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+  const [source, setSource] = useState("Referral");
+  const [rep, setRep] = useState("Salesperson");
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!name || !company) return; onSubmit({ name, company, source, rep }); }}>
+      <Field label="Contact name"><input value={name} onChange={(e) => setName(e.target.value)} required /></Field>
+      <Field label="Company"><input value={company} onChange={(e) => setCompany(e.target.value)} required /></Field>
+      <Field label="Source">
+        <select value={source} onChange={(e) => setSource(e.target.value)}>
+          {["Referral", "Website", "Exhibition", "Cold Outreach", "Social Media"].map((s) => <option key={s}>{s}</option>)}
+        </select>
+      </Field>
+      <Field label="Assign to">
+        <select value={rep} onChange={(e) => setRep(e.target.value)}>
+          {["Salesperson", "Sales Manager", "Reception"].map((s) => <option key={s}>{s}</option>)}
+        </select>
+      </Field>
+      <button className="btn primary" type="submit">Create lead</button>
+    </form>
+  );
+}
+
+/* ------------------------------ Quotations ------------------------------ */
+
+function QuotationsView({ data, setData, role, notify }) {
+  const [showNew, setShowNew] = useState(false);
+  const canApprove = role === "Owner" || role === "Sales Manager";
+
+  function total(q) {
+    const sub = q.items.reduce((a, it) => a + it.qty * it.price, 0);
+    const afterDiscount = sub * (1 - q.discount / 100);
+    return afterDiscount * (1 + VAT_RATE);
+  }
+
+  function approve(id) {
+    setData((d) => ({ ...d, quotations: d.quotations.map((q) => q.id === id ? { ...q, status: "Approved" } : q) }));
+    notify("Quotation approved");
+  }
+  function addQuote(q) {
+    setData((d) => ({ ...d, quotations: [{ ...q, id: uid("QT"), revision: 1, status: "Draft", createdAt: today() }, ...d.quotations] }));
+    notify("Quotation drafted");
+    setShowNew(false);
+  }
+  function convertToProject(q) {
+    if (q.status !== "Accepted") return;
+    setData((d) => ({
+      ...d,
+      projects: [{ id: uid("PR"), quoteId: q.id, customer: q.customer, pm: "Project Supervisor", stageIndex: 0, opClosed: false, finClosed: false, variationOrders: [] }, ...d.projects],
+    }));
+    notify(`${q.id} converted to a new project`);
+  }
+
+  return (
+    <div className="stack-lg">
+      <div className="toolbar">
+        <p className="muted">Quotations move through revisions, then convert to a project only via a manual action.</p>
+        <button className="btn primary" onClick={() => setShowNew(true)}><Icon name="plus" size={15} /> New quotation</button>
+      </div>
+
+      <div className="panel no-pad">
+        <table className="table">
+          <thead><tr><th>Quote</th><th>Customer</th><th>Rev.</th><th>Total (incl. VAT)</th><th>Status</th><th /></tr></thead>
+          <tbody>
+            {data.quotations.map((q) => (
+              <tr key={q.id}>
+                <td className="mono" data-label="Quote">{q.id}</td>
+                <td data-label="Customer">{q.customer}</td>
+                <td data-label="Rev.">v{q.revision}</td>
+                <td className="mono" data-label="Total (incl. VAT)">{fmt(total(q))}</td>
+                <td data-label="Status"><Badge tone={stageTone(q.status)}>{q.status}</Badge></td>
+                <td className="row-actions" data-label="">
+                  {q.status === "Pending Approval" && canApprove && (
+                    <button className="btn tiny" onClick={() => approve(q.id)}>Approve</button>
+                  )}
+                  {q.status === "Accepted" && (
+                    <button className="btn tiny primary" onClick={() => convertToProject(q)}>Convert to project</button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {showNew && (
+        <Modal title="New quotation" onClose={() => setShowNew(false)}>
+          <NewQuoteForm leads={data.leads} onSubmit={addQuote} />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function NewQuoteForm({ leads, onSubmit }) {
+  const [leadId, setLeadId] = useState(leads[0]?.id || "");
+  const [desc, setDesc] = useState("Scope of work");
+  const [price, setPrice] = useState(50000);
+  const [discount, setDiscount] = useState(0);
+  const lead = leads.find((l) => l.id === leadId);
+  return (
+    <form className="stack" onSubmit={(e) => {
+      e.preventDefault();
+      const status = discount > 10 ? "Pending Approval" : "Draft";
+      onSubmit({ leadId, customer: lead ? lead.company : "Customer", items: [{ desc, qty: 1, price: Number(price) }], discount: Number(discount), status });
+    }}>
+      <Field label="Lead">
+        <select value={leadId} onChange={(e) => setLeadId(e.target.value)}>
+          {leads.map((l) => <option key={l.id} value={l.id}>{l.name} · {l.company}</option>)}
+        </select>
+      </Field>
+      <Field label="Line item description"><input value={desc} onChange={(e) => setDesc(e.target.value)} /></Field>
+      <Field label="Amount (SAR, before VAT)"><input type="number" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
+      <Field label="Discount %"><input type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} /></Field>
+      <p className="muted small">Discounts above 10% are routed to the Sales Manager automatically (BR-2).</p>
+      <button className="btn primary" type="submit">Save quotation</button>
+    </form>
+  );
+}
+
+/* ------------------------------- Projects -------------------------------- */
+
+function ProjectsView({ data, setData, notify }) {
+  const [openId, setOpenId] = useState(null);
+  const active = data.projects.find((p) => p.id === openId);
+
+  function advance(id) {
+    setData((d) => ({ ...d, projects: d.projects.map((p) => p.id === id ? { ...p, stageIndex: Math.min(p.stageIndex + 1, PROJECT_STAGES.length - 1) } : p) }));
+  }
+  function toggleClosure(id, key) {
+    setData((d) => ({ ...d, projects: d.projects.map((p) => p.id === id ? { ...p, [key]: !p[key] } : p) }));
+    notify("Closure status updated");
+  }
+  function addVO(id, note, amount) {
+    setData((d) => ({ ...d, projects: d.projects.map((p) => p.id === id ? { ...p, variationOrders: [...p.variationOrders, { id: uid("VO"), note, amount: Number(amount), date: today() }] } : p) }));
+    notify("Variation order added");
+  }
+
+  return (
+    <div className="stack-lg">
+      <div className="panel no-pad">
+        <table className="table">
+          <thead><tr><th>Project</th><th>Customer</th><th>Stage</th><th>Operational</th><th>Financial</th><th /></tr></thead>
+          <tbody>
+            {data.projects.map((p) => (
+              <tr key={p.id} className="clickable" onClick={() => setOpenId(p.id)}>
+                <td className="mono" data-label="Project">{p.id}</td>
+                <td data-label="Customer">{p.customer}</td>
+                <td data-label="Stage">
+                  <div className="stage-track">
+                    {PROJECT_STAGES.map((s, i) => <div key={s} className={`stage-dot ${i <= p.stageIndex ? "done" : ""}`} title={s} />)}
+                  </div>
+                  <span className="muted small">{PROJECT_STAGES[p.stageIndex]}</span>
+                </td>
+                <td data-label="Operational"><Badge tone={p.opClosed ? "good" : "neutral"}>{p.opClosed ? "Closed" : "Open"}</Badge></td>
+                <td data-label="Financial"><Badge tone={p.finClosed ? "good" : "neutral"}>{p.finClosed ? "Closed" : "Open"}</Badge></td>
+                <td data-label=""><Icon name="chevron-right" size={16} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {active && (
+        <Modal title={`${active.id} · ${active.customer}`} onClose={() => setOpenId(null)} wide>
+          <div className="detail-grid">
+            <div>
+              <h4 className="section-title">Execution stage</h4>
+              <div className="kv"><span>Current</span><span>{PROJECT_STAGES[active.stageIndex]}</span></div>
+              {active.stageIndex < PROJECT_STAGES.length - 1 && (
+                <button className="btn tiny primary" onClick={() => advance(active.id)}>Advance to next stage</button>
+              )}
+              <h4 className="section-title" style={{ marginTop: 16 }}>Closure (independent)</h4>
+              <label className="checkline">
+                <input type="checkbox" checked={active.opClosed} onChange={() => toggleClosure(active.id, "opClosed")} /> Operational closure
+              </label>
+              <label className="checkline">
+                <input type="checkbox" checked={active.finClosed} onChange={() => toggleClosure(active.id, "finClosed")} /> Financial closure
+              </label>
+            </div>
+            <div>
+              <h4 className="section-title">Variation orders</h4>
+              <ul className="timeline">
+                {active.variationOrders.length === 0 && <li className="muted">None recorded.</li>}
+                {active.variationOrders.map((v) => (
+                  <li key={v.id}><div className="tl-date">{v.date}</div><div>{v.note}</div><div className="mono small">{fmt(v.amount)}</div></li>
+                ))}
+              </ul>
+              <VOForm onSubmit={(note, amount) => addVO(active.id, note, amount)} />
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function VOForm({ onSubmit }) {
+  const [note, setNote] = useState("");
+  const [amount, setAmount] = useState(0);
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!note) return; onSubmit(note, amount); setNote(""); setAmount(0); }}>
+      <Field label="Scope change description"><input value={note} onChange={(e) => setNote(e.target.value)} required /></Field>
+      <Field label="Amount (SAR)"><input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+      <button className="btn primary" type="submit">Add variation order</button>
+    </form>
+  );
+}
+
+/* -------------------------------- Invoices -------------------------------- */
+
+function InvoicesView({ data, setData, role, notify }) {
+  const [openId, setOpenId] = useState(null);
+  const active = data.invoices.find((i) => i.id === openId);
+  const canApprove = role === "Owner" || role === "Accounts";
+
+  function paid(inv) { return inv.payments.reduce((a, p) => a + p.amount, 0); }
+  function balance(inv) { return Math.max(inv.total - paid(inv), 0); }
+
+  function recordPayment(id, amount) {
+    setData((d) => ({
+      ...d,
+      invoices: d.invoices.map((inv) => {
+        if (inv.id !== id) return inv;
+        const payments = [...inv.payments, { amount: Number(amount), date: today() }];
+        const newPaid = payments.reduce((a, p) => a + p.amount, 0);
+        const status = newPaid >= inv.total ? "Fully Paid" : "Partially Paid";
+        return { ...inv, payments, status };
+      }),
+    }));
+    notify("Payment recorded");
+  }
+  function approve(id) {
+    setData((d) => ({ ...d, invoices: d.invoices.map((i) => i.id === id ? { ...i, status: "Approved" } : i) }));
+    notify("Invoice approved");
+  }
+
+  return (
+    <div className="stack-lg">
+      <div className="panel no-pad">
+        <table className="table">
+          <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th /></tr></thead>
+          <tbody>
+            {data.invoices.map((inv) => (
+              <tr key={inv.id}>
+                <td className="mono clickable" data-label="Invoice" onClick={() => setOpenId(inv.id)}>{inv.id}</td>
+                <td data-label="Customer">{inv.customer}</td>
+                <td className="mono" data-label="Total">{fmt(inv.total)}</td>
+                <td className="mono" data-label="Paid">{fmt(paid(inv))}</td>
+                <td className="mono" data-label="Balance">{fmt(balance(inv))}</td>
+                <td data-label="Status"><Badge tone={stageTone(inv.status)}>{inv.status}</Badge></td>
+                <td className="row-actions" data-label="">
+                  {inv.status === "Draft" && canApprove && <button className="btn tiny" onClick={() => approve(inv.id)}>Approve</button>}
+                  {balance(inv) > 0 && inv.status !== "Draft" && <button className="btn tiny primary" onClick={() => setOpenId(inv.id)}>Record payment</button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {active && (
+        <Modal title={`${active.id} · ${active.customer}`} onClose={() => setOpenId(null)}>
+          <div className="kv"><span>Total</span><span className="mono">{fmt(active.total)}</span></div>
+          <div className="kv"><span>Paid to date</span><span className="mono">{fmt(paid(active))}</span></div>
+          <div className="kv"><span>Balance</span><span className="mono">{fmt(balance(active))}</span></div>
+          <div className="kv"><span>Due date</span><span>{active.dueDate}</span></div>
+          {balance(active) > 0 && <PaymentForm max={balance(active)} onSubmit={(amt) => recordPayment(active.id, amt)} />}
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function PaymentForm({ max, onSubmit }) {
+  const [amount, setAmount] = useState(max);
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (amount <= 0) return; onSubmit(amount); }}>
+      <Field label={`Payment amount (balance ${fmt(max)})`}>
+        <input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} max={max} />
+      </Field>
+      <button className="btn primary" type="submit">Record payment</button>
+    </form>
+  );
+}
+
+/* ----------------------------- Notifications ------------------------------ */
+
+function NotificationsView({ data, setData }) {
+  function markRead(id) {
+    setData((d) => ({ ...d, notifications: d.notifications.map((n) => n.id === id ? { ...n, read: true } : n) }));
+  }
+  return (
+    <div className="panel no-pad">
+      <ul className="notif-list">
+        {data.notifications.map((n) => (
+          <li key={n.id} className={n.read ? "read" : ""}>
+            <Badge tone={n.priority === "Critical" ? "bad" : n.priority === "Warning" ? "warn" : n.priority === "Action Required" ? "warn" : "neutral"}>{n.priority}</Badge>
+            <span className="notif-text">{n.text}</span>
+            <span className="muted small">{n.time}</span>
+            {!n.read && <button className="btn tiny" onClick={() => markRead(n.id)}>Mark read</button>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
